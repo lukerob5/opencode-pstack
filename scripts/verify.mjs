@@ -1,22 +1,27 @@
 #!/usr/bin/env node
-// Lightweight validity check for the plugin package.
+// Meta-verification for the fork package.
 //
 // Two layers:
 //   static  the built catalog loader reads every skill and agent the package ships
-//   cli     the real opencode binary boots the checkout from a sandbox project and
-//           registers both agents, with a private config root so a globally
+//   cli     the real opencode binary boots the checkout as a global plugin symlink
+//           and registers both agents, with a private config root so a globally
 //           installed pstack cannot mask a broken package.
 //
 // Run `pnpm build` first. This never calls a model.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadCatalog, loadSkillDefs, splitFrontmatter } from "../dist/src/catalog.js";
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
+
+if (!existsSync(join(packageRoot, "dist", "src", "catalog.js"))) {
+  console.error("verify: FAIL dist/src/catalog.js is missing, run pnpm build first");
+  process.exit(1);
+}
+const { loadCatalog, loadSkillDefs, splitFrontmatter } = await import("../dist/src/catalog.js");
 
 function fail(message) {
   failures.push(message);
@@ -79,20 +84,20 @@ for (const name of wanted) {
   pass(`agent ${name} parses as ${agent.mode}`);
 }
 
-// CLI: boot the checkout through the real binary in a sandbox project. The
-// private XDG_CONFIG_HOME keeps the user's global plugin out of the catalog, so
-// the agent descriptions must equal the files in this checkout.
+// CLI: boot the checkout through the real binary with the fork's supported
+// global install shape, a symlink under $XDG_CONFIG_HOME/opencode/plugins.
+// The private config root also keeps the user's global plugin out of the
+// catalog, so both agent descriptions must equal the files in this checkout.
 const sandbox = mkdtempSync(join(tmpdir(), "pstack-verify-"));
 const configHome = join(sandbox, "xdg-config");
 try {
-  mkdirSync(join(sandbox, ".opencode", "plugins"), { recursive: true });
-  mkdirSync(join(configHome, "opencode"), { recursive: true });
+  mkdirSync(join(configHome, "opencode", "plugins"), { recursive: true });
   writeFileSync(join(sandbox, "opencode.json"), '{\n  "$schema": "https://opencode.ai/config.json"\n}\n');
   writeFileSync(
     join(configHome, "opencode", "opencode.json"),
     '{\n  "$schema": "https://opencode.ai/config.json"\n}\n',
   );
-  symlinkSync(packageRoot, join(sandbox, ".opencode", "plugins", "pstack"));
+  symlinkSync(packageRoot, join(configHome, "opencode", "plugins", "opencode-pstack"));
   try {
     execFileSync("git", ["init", "-q"], { cwd: sandbox, stdio: "ignore" });
   } catch {
