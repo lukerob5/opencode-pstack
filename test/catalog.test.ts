@@ -23,7 +23,7 @@ test("loadCatalog finds the skills dir and both markdown agents", () => {
   assert.ok(catalog.agents[0]!.prompt.includes("# Comment Sicko"));
   assert.ok(catalog.agents[1]!.prompt.includes("# Poteto subagent"));
   assert.ok(catalog.agents[0]!.description.startsWith("A deranged comment-hater"));
-  assert.ok(catalog.agents[1]!.description.startsWith("Routing target"));
+  assert.ok(catalog.agents[1]!.description.startsWith("Delegate subagent"));
 });
 
 test("loadCatalog returns no agents when the agents dir is missing", () => {
