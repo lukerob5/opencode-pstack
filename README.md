@@ -29,20 +29,28 @@ for exactly this case: v2 discovery resolves a package directory to its root
 index file and ignores `package.json` `exports`. Published npm installs are
 unaffected (resolvers prefer `exports`).
 
-### Install this fork globally
+### Install this fork in a project
 
-Clone the fork, build it once, and symlink it into the global plugin directory:
+Clone the fork, build it once, and symlink it under the project that should
+load it:
 
 ```bash
 git clone git@github.com:lukerob5/opencode-pstack.git ~/src/opencode-pstack
 cd ~/src/opencode-pstack
 pnpm install
 pnpm build
-mkdir -p ~/.config/opencode/plugins
-ln -s ~/src/opencode-pstack ~/.config/opencode/plugins/opencode-pstack
+
+cd /path/to/project
+mkdir -p .opencode/plugins
+ln -s ~/src/opencode-pstack .opencode/plugins/opencode-pstack
 ```
 
-This fork's tests run against OpenCode 2.4.4. `opencode plugin add github:`
+Only that project loads the fork. Keep the symlink out of git (it is an
+absolute path): add `.opencode/plugins/opencode-pstack` to `.git/info/exclude`,
+or to `.gitignore` if everyone uses the same checkout path. To load it in every
+project instead, symlink the checkout under `~/.config/opencode/plugins/`.
+
+This fork's tests run against OpenCode 2.4.5. `opencode plugin add github:`
 currently fails on that version for any git package with a `scripts` block,
 because the internal npm preparation step is broken. The symlink above is the
 supported install path. Rebuild after pulling changes; the plugin loads
@@ -167,9 +175,10 @@ verify-pstack skill, which needs model auth that CI smoke deliberately avoids.
 For a quick validity check without a model call, run `pnpm verify` after
 `pnpm build`. It reads every skill through the built catalog, checks that each
 frontmatter name equals its directory, then boots the checkout through
-`opencode --standalone debug agents` as a global plugin symlink under a private
-`XDG_CONFIG_HOME`. The private config keeps a globally installed pstack out of
-the catalog, so both registered agent descriptions must match this checkout.
+`opencode --standalone debug agents` as a project-local plugin symlink under a
+private `XDG_CONFIG_HOME`. The private config keeps the user's global config and
+plugins out of the catalog, so both registered agent descriptions must match
+this checkout.
 It also calls `opencode api skill.list` to prove the server answers. The script
 exits non-zero on the first failed assertion and prints one line per check.
 

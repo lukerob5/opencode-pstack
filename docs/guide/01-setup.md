@@ -4,18 +4,22 @@ In this page you install the plugin and run your first task. OpenCode has no per
 
 ## Install the plugin
 
-This fork installs from a checkout. Clone it, build it, and symlink it into the global plugin directory:
+This fork installs from a checkout. Clone it, build it, and symlink it under the project that should load it:
 
 ```bash
 git clone git@github.com:lukerob5/opencode-pstack.git ~/src/opencode-pstack
 cd ~/src/opencode-pstack
 pnpm install
 pnpm build
-mkdir -p ~/.config/opencode/plugins
-ln -s ~/src/opencode-pstack ~/.config/opencode/plugins/opencode-pstack
+
+cd /path/to/project
+mkdir -p .opencode/plugins
+ln -s ~/src/opencode-pstack .opencode/plugins/opencode-pstack
 ```
 
-For a project-local install, symlink under `.opencode/plugins/` instead. On the next OpenCode start the pstack skills appear in the `skill` tool and the two agents are available as subagents. No files are copied anywhere.
+Only that project loads the fork. Keep the symlink out of git (it is an absolute path): add `.opencode/plugins/opencode-pstack` to `.git/info/exclude`, or to `.gitignore` if everyone uses the same checkout path. To load it in every project instead, symlink the checkout under `~/.config/opencode/plugins/`.
+
+On the next OpenCode start the pstack skills appear in the `skill` tool and the two agents are available as subagents. No files are copied anywhere.
 
 ## Accept the verification offers, or don't
 
