@@ -11,6 +11,4 @@
 7. **Absorb drift at the root, then re-verify what moved.** The root absorbs trunk movement by rebasing the chain; when a rebase surfaces conflicts in an owner's files, that owner fixes its own slice and the root pushes the result. A rebase rewrites every SHA above it and voids the verdicts at the old SHAs. Compare `git patch-id` at each verdict SHA against the new head. Anything that actually drifted goes back through step 4 before delivery. The countersign rule is unchanged from Autopilot-full. A genuinely new pin raises a stop for the root's fresh countersign; absorbing drift of landed values is not a raise.
 8. **Deliver the chain.** The deliverable is one linear chain of verified PRs, reviewable bottom-up in the GitHub PR UI, every link carrying its verifier verdict in the PR body or a comment. The operator reviews and lands it with her own merges.
 
-**Choosing between the autopilots.** Autopilot-full when the PRs are independent and landing authority is granted. Autopilot-stack when the operator wants review before landing, the work is sequenced or coupled, or merge authority is withheld.
-
-**Reply:** links to the stack root and tip, a one-line verdict summary per link, and anything parked or excluded with the reason.
+**Reply:** list each PR with its verdict, in place of what merged.
