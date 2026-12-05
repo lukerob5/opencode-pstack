@@ -79,10 +79,31 @@ Use `/poteto-mode-compact` when you want the same playbook routing with the
 compact skill.
 
 `poteto-mode` reads your request, picks from a set of playbooks, and routes to
-the other skills as needed. OpenCode subagents always inherit the parent chat
-model. OpenCode does not support selecting a different model for an individual
-subagent, so every `Task` call omits `Task.model`. Parallel subagents provide
-independent passes, not model diversity.
+the other skills as needed. OpenCode accepts a `model` on each `subagent` call,
+so pstack routes code, judgment, verification, and panel roles through the model
+rule written by [`/setup-pstack`](skills/setup-pstack/SKILL.md). Without a rule,
+every subagent inherits the parent chat model.
+
+## Models
+
+`/setup-pstack` writes `.opencode/pstack-models.md` in the project or
+`~/.config/opencode/pstack-models.md` globally; the project file wins. The rule
+maps each pstack role to a model and an optional `#variant`:
+
+```md
+# budget: large (max)
+feature, refactoring: opencode-go/deepseek-v4.1-flash#max
+judgment and prose: opencode-go/deepseek-v4.1-flash#max
+swarm workers: opencode-go/deepseek-v4.1-flash#max
+arena runners: opencode-go/deepseek-v4.1-flash#max, google/gemini-4-carbon#high, opencode-go/kimi-k3
+```
+
+`auto` and `inherit-parent` mean omit `model`, so the role uses the parent chat
+model. Runners and reviewers run one subagent per panel entry; the cross-judge
+pool picks one. The helper reads
+chat models and their variants from `opencode api get /api/model`. OpenCode
+exposes a `max` variant above `xhigh`, so the `large` budget uses `max` when the
+model has it and the closest level at or below it otherwise.
 
 New here? The [pstack guide](docs/guide/README.md) walks you through a first
 real task, from setup and prompting through verification and overnight runs.
@@ -131,24 +152,25 @@ and the verify-pstack live drive. It has no tool home.
 - The Cursor `automations/benny` directory is not ported. Those are Slack issue
   automations that depend on Cursor's automation runtime; OpenCode has no
   equivalent.
-- Cursor's pstack relies on per-subagent model selection for some delegates,
-  reviewer panels, and judges. OpenCode has no per-subagent model selection.
-  This port therefore omits `Task.model` everywhere and runs every subagent on
-  the parent chat model. The skills retain parallelism and independent review,
-  but cannot provide Cursor's model diversity.
+- Cursor's pstack writes a model rule to `~/.cursor/rules/pstack-models.mdc`.
+  This port writes `.opencode/pstack-models.md` or the global
+  `~/.config/opencode/pstack-models.md`, and every skill passes the role's
+  `model` on the `subagent` call. OpenCode has a `max` variant above `xhigh`, so
+  the large budget uses `max` when available.
 - Six skills are opencode-native additions with no Cursor counterpart in pstack:
   `deslop` (diff cleanup before commit), `control-ui` and `control-cli` (drive
   the real UI or CLI and capture evidence), `text-tree-diagrams` (draw code flow
   as a tree), and `writing-for-agents` and `writing-great-skills` (author
   agent-facing prose and skills).
-- `setup-pstack` is not ported because it writes a Cursor model rule.
-  `make-bot-ui` depends on Cursor webhook routines. `poteto-help` links into the
-  Cursor plugin layout. The guide covers the same setup material for this fork.
+- `setup-pstack` is ported. It writes the pstack model rule for OpenCode and
+  offers the same verification-skill setup. `make-bot-ui` depends on Cursor
+  webhook routines. `poteto-help` links into the Cursor plugin layout, so the
+  guide covers that material for this fork.
 - Stacking uses plain `git` branches plus `gh` (`gh pr create`, `gh pr edit
   --base`, bottom-up `gh` merges). There is no `gt` CLI and no Graphite UI,
-  merge-when-ready, or `graphite-base` refs. Loops use background Tasks with
-  poll instead of a built-in loop command, and goals live in a goal file the
-  run re-reads. Session history comes from the opencode session API, not
+  merge-when-ready, or `graphite-base` refs. Loops use background subagents
+  instead of a built-in loop command, and goals live in a goal file the run
+  re-reads. Session history comes from the opencode session API, not
   `~/.cursor/projects` transcript paths.
 - The content is synced to Cursor pstack `0.15.51` at
   `a19705b938adff9da71d626b13e8c7901370f8ef`. See [UPSTREAM.md](UPSTREAM.md) for
