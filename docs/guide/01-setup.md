@@ -1,6 +1,6 @@
 # Set up pstack
 
-In this page you install the plugin and run your first task. OpenCode has no per-role or per-subagent model configuration. Every pstack subagent inherits the parent chat model, so its `Task` call omits `Task.model`.
+In this page you install the plugin, choose models, and run your first task. OpenCode accepts a model on each `subagent` call, and pstack keeps those choices in a model rule. The rule maps each pstack role to a model and reasoning variant. A role with no line inherits the parent chat model.
 
 ## Install the plugin
 
@@ -21,9 +21,32 @@ Only that project loads the fork. Keep the symlink out of git (it is an absolute
 
 On the next OpenCode start the pstack skills appear in the `skill` tool and the two agents are available as subagents. No files are copied anywhere.
 
+## Configure models
+
+Run [`/setup-pstack`](../../skills/setup-pstack/SKILL.md) once after install. It lists the chat models OpenCode can reach, asks for a reasoning budget, proposes a model for each pstack role, and writes the model rule. The default scope is global:
+
+- `~/.config/opencode/pstack-models.md` applies to every project that loads pstack.
+- `.opencode/pstack-models.md` in a project wins when both files exist.
+
+A role line names a model and an optional reasoning variant:
+
+```md
+feature, refactoring: opencode-go/deepseek-v4.1-flash#max
+judgment and prose: opencode-go/deepseek-v4.1-flash#max
+swarm workers: opencode-go/deepseek-v4.1-flash#max
+```
+
+`auto` and `inherit-parent` mean the role uses the parent chat model. Panel roles take a comma-separated list. Runners and reviewers run one subagent per entry, and the cross-judge pool picks one:
+
+```md
+arena runners: opencode-go/deepseek-v4.1-flash#max, google/gemini-4-carbon#high, opencode-go/kimi-k3
+```
+
+Rerun `/setup-pstack` to change a role or the budget. The skills read the rule before each spawn, so a change applies to the next subagent call.
+
 ## Accept the verification offers, or don't
 
-At the end of install, the agent looks for a way to prove app behavior in your project, either a `verify-*` skill or an existing harness. If it finds neither, it offers once to generate one with [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md).
+At the end of `/setup-pstack`, the agent looks for a way to prove app behavior in your project, either a `verify-*` skill or an existing harness. If it finds neither, it offers once to generate one with [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md).
 
 Say yes and it writes `.opencode/skills/verify-<app>/`, a project-local skill that teaches agents to drive your app the way a user does. It proves the skill works once before handing it over. Say no and setup moves on. You can run `/create-verification-skill` yourself any time. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers when it earns its place.
 

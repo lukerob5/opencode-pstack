@@ -19,7 +19,6 @@ The baseline is the upstream revision the original port was built from. Every fi
 
 | Item | Reason |
 | --- | --- |
-| `setup-pstack` skill | Writes a Cursor model rule. OpenCode has no per-subagent model selection, so the port omits `Task.model` everywhere. |
 | `make-bot-ui` skill | Depends on Cursor webhook routines and its bot runtime. |
 | `poteto-help` skill | Links into the Cursor plugin install layout. The [guide](docs/guide/README.md) covers the same material for this fork. |
 | `automations/benny` | Cursor automation pack for Slack triage. There is no OpenCode equivalent. |
@@ -38,12 +37,14 @@ These skills have no upstream counterpart in pstack:
 ## Known adaptations
 
 - Skill frontmatter `name` equals the skill directory, as OpenCode requires.
-- Both agents use `mode: subagent`; Cursor's `is_background` and `model` fields are not applied.
-- `subagent_type: "general"` replaces Cursor's `generalPurpose`.
+- Both agents use `mode: subagent`; Cursor's `is_background` field is not applied. A subagent inherits the parent model unless a call passes `model`.
+- `agent: "general"` replaces Cursor's `generalPurpose`. The `subagent` tool takes `agent`, `description`, `prompt`, and an optional `model`.
+- `setup-pstack` writes `.opencode/pstack-models.md` or the global `~/.config/opencode/pstack-models.md` instead of `~/.cursor/rules/pstack-models.mdc`. It reads chat models and variants from `opencode api get /api/model`. The role labels are unchanged, and `auto`/`inherit-parent` still means omit `model`.
+- OpenCode exposes a `max` variant above `xhigh`, so the large budget maps to `max` when the model has it and to the closest level at or below it otherwise. Cursor's hard-coded model defaults are replaced by a proposal from the user's available models.
 - Cursor slash commands in prose map to the same skill names invoked through OpenCode's `skill` tool.
 - `.cursor/skills/`, `.agents/skills/`, and `~/.cursor/...` paths map to `.opencode/skills/`, `~/.config/opencode/skills/`, and `~/.config/opencode/plugins/`.
 - Stacking uses plain `git` plus `gh`; there is no Graphite or `gt` requirement.
-- Loops use background Tasks with a poll instead of Cursor's `/loop`, and transcripts come from the OpenCode session API instead of `~/.cursor/projects`.
+- Loops use background subagents instead of Cursor's `/loop`, and transcripts come from the OpenCode session API instead of `~/.cursor/projects`.
 
 ## Updating this fork
 
@@ -51,5 +52,6 @@ These skills have no upstream counterpart in pstack:
 2. Diff the current upstream commit in this file against the new one for `pstack/skills`, `pstack/agents`, and `pstack/docs`.
 3. Three-way merge each changed file with the previous upstream commit as the base.
 4. Copy new host-neutral skills. Keep the skip list above unless the reason changes.
-5. Run `pnpm build`, `pnpm test`, and `pnpm verify`. Then drive a live session that loads `poteto-mode` and one changed skill.
-6. Update this file and the version in `package.json`.
+5. Run `pnpm build`, `pnpm test`, `pnpm verify`, and `pnpm smoke`. Then drive a live session that loads `poteto-mode` and one changed skill.
+6. When syncing `setup-pstack`, keep the OpenCode paths and the `scripts/models.mjs` helper. Do not restore Cursor model slugs or `~/.cursor/rules`.
+7. Update this file and the version in `package.json`.
