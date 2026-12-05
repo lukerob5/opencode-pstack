@@ -16,7 +16,7 @@ const potetoCheckPlanTool = {
 
 const RULE =
   "Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked.";
-const LANES = "Ten lanes on the inherited parent model at the PR head";
+const LANES = "Ten lanes on the `swarm workers` model from the pstack model rule at the PR head";
 
 function laneSet(count: number): string {
   const rows: string[] = [];
@@ -105,6 +105,12 @@ test("nine lanes fail the lane count", () => {
   const live = `**Verify, live.** ${RULE} ${LANES}\n${laneSet(9)}`;
   const result = checkPlanContent(planWith(prBody({ live })), "plan.md");
   assert.ok(result.problems.some((p) => p.includes("lanes are [1,2,3,4,5,6,7,8,9]")));
+});
+
+test("legacy inherited-parent lane phrase still passes", () => {
+  const live = `**Verify, live.** ${RULE} Ten lanes on the inherited parent model at the PR head\n${laneSet(10)}`;
+  const result = checkPlanContent(planWith(prBody({ live })), "plan.md");
+  assert.deepEqual(result.problems, []);
 });
 
 test("perf items out of order fail", () => {
