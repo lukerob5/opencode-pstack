@@ -27,12 +27,12 @@ The N candidates will receive the same prompt, so the prompt is the contract. Ge
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric. State what success looks like for *this* task, then turn it into 3-6 concrete gradeable criteria. Concrete: `Adds a --dry-run flag that skips writes`. Vague: `code is correct`. The rubric is the picker's tool in Phase D; candidates only see the task.
-3. Every runner inherits the parent chat model. Omit `Task.model` from every call. Spawn more when the arena covers multiple design directions. Independent runners provide coverage even though they use the same model.
+3. Pick the runners from the `arena runners` line in the pstack model rule: `.opencode/pstack-models.md` in the project, otherwise `~/.config/opencode/pstack-models.md`. Each entry is one runner, so the line length sets N. `auto` or `inherit-parent` means omit `model`; that runner uses the parent model. If the rule or the line is missing, omit `model` and spawn one runner per design direction. Independent runners provide coverage even when they share a model. If `subagent` rejects a model, use the next valid entry or omit `model`, keep at least two runners, and say so.
 4. Assign output paths. Each candidate writes to its own location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`). N candidates writing to the same path is shared mutable state and fails the the **separate-before-serializing-shared-state** principle skill test.
 
 ## Phase B: Fan out
 
-Spawn all N subagents in one message with `subagent_type: "general"`, each with the task, the path to the shared grounding, its own output path, and instructions to produce both the artifact and a short rationale. Omit `Task.model` so every runner inherits the parent chat model.
+Spawn all N subagents in one message with `agent: "general"`, each with its model from the `arena runners` line, the task, the path to the shared grounding, its own output path, and instructions to produce both the artifact and a short rationale.
 
 The rationale is mandatory. Without it, the parent cannot tell whether a candidate's structure is principled or accidental, which makes Phase E grafting unreliable. Each rationale names the alternatives the candidate considered and what it rejected.
 
@@ -40,7 +40,7 @@ If a candidate fails to produce output, proceed with N-1 and note the dropout in
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one cross-judge with `subagent_type: "general"` on the inherited parent model. Omit `Task.model`. It sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with the parent's reading in Phase D, not with the candidates themselves. Spawning while candidates are still writing means the judge sees partial or empty outputs and reports them as dropouts.
+After all Phase B candidates complete, spawn one cross-judge with `agent: "general"` from the `arena cross-judge pool` line in the pstack model rule. Use the first entry that is not the parent's model; skip `auto` and `inherit-parent` entries because they mean the parent. If no entry differs, skip the judge and say so. It sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with the parent's reading in Phase D, not with the candidates themselves. Spawning while candidates are still writing means the judge sees partial or empty outputs and reports them as dropouts.
 
 ## Phase D: Pick a base
 

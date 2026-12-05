@@ -97,11 +97,13 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Use `subagent_type: "poteto-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type` for independent review; respect what the skill prescribes.
+**Use `agent: "poteto-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `agent` for independent review; respect what the skill prescribes.
 
 **Kickoff.** The first line of every subagent kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal, the task, and this file's absolute path for a `poteto-agent`.
 
-**Defaults for every `Task` call.** Run Tasks in parallel by emitting multiple calls in one message, pass file pointers not inlined context, and omit `Task.model` so the subagent inherits the parent chat model. Tier the work by scope and prompt, not by model.
+**Model routing for every `subagent` call.** Read the pstack model rule at `.opencode/pstack-models.md` in the project, or `~/.config/opencode/pstack-models.md` if the project file is absent. Pass the rule line's `model` on the call. A missing line, `auto`, or `inherit-parent` means omit `model`; the subagent inherits the parent model. Code playbooks read their own line: `feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`. Prose and judgment read `judgment and prose`. Verification reads `swarm workers`. The routed skills read their own lines: `arena` and `architect` use `arena runners` and `arena cross-judge pool`, `swarm` uses `swarm workers`, and `interrogate` uses `interrogate reviewers`. A panel line is a list. `arena runners` and `interrogate reviewers` run one subagent per entry; `arena cross-judge pool` picks one judge. If `subagent` rejects a model, never pass it again; fall back to the role's line, then omit `model`, and say so. `/setup-pstack` writes the rule.
+
+**Defaults for every `subagent` call.** Run subagents in parallel by emitting multiple calls in one message, and pass file pointers, not inlined context. Tier the work by scope and prompt.
 
 You own every subagent's work. Review the diff and write your own summary, don't pass through what it said. A second opinion is the same prompt in an independent subagent. Agreement is high-signal.
 

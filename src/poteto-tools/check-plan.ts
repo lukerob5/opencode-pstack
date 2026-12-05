@@ -38,7 +38,11 @@ export type CheckResult = {
 
 const VERIFICATION_RULE =
   "Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked.";
-const LIVE_LANES_PHRASE = "Ten lanes on the inherited parent model at the PR head";
+const LIVE_LANES_PHRASES = [
+  "Ten lanes on the `swarm workers` model from the pstack model rule at the PR head",
+  "Ten lanes on the swarm workers model from the pstack model rule at the PR head",
+  "Ten lanes on the inherited parent model at the PR head",
+];
 const SUB_BLOCKS = [
   "Depends on.",
   "Files.",
@@ -198,7 +202,8 @@ export function checkPlanContent(content: string, fileLabel: string): CheckResul
 
     const live = block("Verify, live.");
     if (live) {
-      if (!live.rest.includes(LIVE_LANES_PHRASE)) fail(live.n, `${pr.title}: Verify, live lacks "${LIVE_LANES_PHRASE}"`);
+      if (!LIVE_LANES_PHRASES.some((phrase) => live.rest.includes(phrase)))
+        fail(live.n, `${pr.title}: Verify, live lacks "${LIVE_LANES_PHRASES[0]}"`);
       const lanes = collectBoxes(live.lines).map((b) => ({ ...b, m: b.text.match(/^Lane (\d+)\. /) }));
       const numbers = lanes
         .filter((b) => b.m)

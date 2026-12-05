@@ -127,8 +127,8 @@ function matchToolPart(message: PotetoSessionMessage): PotetoEvidence | null {
     if (part.tool === "skill" && matchSkillName(input)) {
       return { kind: "skill-call", detail: `skill tool invoked for ${SKILL_NAME}` };
     }
-    if (part.tool === "task" && inputMentions(input, "poteto-agent")) {
-      return { kind: "agent-spawn", detail: "task tool spawned poteto-agent" };
+    if ((part.tool === "task" || part.tool === "subagent") && inputMentions(input, "poteto-agent")) {
+      return { kind: "agent-spawn", detail: `${part.tool} tool spawned poteto-agent` };
     }
   }
   return null;

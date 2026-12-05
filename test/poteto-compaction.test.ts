@@ -93,20 +93,26 @@ test("findPotetoEvidence ignores a skill call for another skill", () => {
   }
 });
 
-test("findPotetoEvidence matches a task spawn for poteto-agent", () => {
+test("findPotetoEvidence matches a subagent spawn for poteto-agent", () => {
+  const out = findPotetoEvidence([toolMessage("subagent", { agent: "poteto-agent" })]);
+  assert.ok(out);
+  assert.equal(out.kind, "agent-spawn");
+});
+
+test("findPotetoEvidence matches a legacy task spawn", () => {
   const out = findPotetoEvidence([toolMessage("task", { subagent_type: "poteto-agent" })]);
   assert.ok(out);
   assert.equal(out.kind, "agent-spawn");
 });
 
-test("findPotetoEvidence ignores a task spawn for another agent", () => {
-  const out = findPotetoEvidence([toolMessage("task", { subagent_type: "other-agent" })]);
+test("findPotetoEvidence ignores a subagent spawn for another agent", () => {
+  const out = findPotetoEvidence([toolMessage("subagent", { agent: "other-agent" })]);
   assert.equal(out, null);
 });
 
 test("findPotetoEvidence returns the first hit in order", () => {
   const out = findPotetoEvidence([
-    toolMessage("task", { subagent_type: "poteto-agent" }),
+    toolMessage("subagent", { agent: "poteto-agent" }),
     userText("/poteto-mode go"),
   ]);
   assert.ok(out);
