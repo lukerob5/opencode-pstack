@@ -4,16 +4,18 @@ In this page you install the plugin and run your first task. OpenCode has no per
 
 ## Install the plugin
 
-Add `@falentio/opencode-pstack` to `opencode.json`:
+This fork installs from a checkout. Clone it, build it, and symlink it into the global plugin directory:
 
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "plugin": ["@falentio/opencode-pstack"]
-}
+```bash
+git clone git@github.com:lukerob5/opencode-pstack.git ~/src/opencode-pstack
+cd ~/src/opencode-pstack
+pnpm install
+pnpm build
+mkdir -p ~/.config/opencode/plugins
+ln -s ~/src/opencode-pstack ~/.config/opencode/plugins/opencode-pstack
 ```
 
-For a local checkout, point at the package directory instead. On the next OpenCode start the pstack skills appear in the `skill` tool and the two agents are available as subagents. No files are copied anywhere.
+For a project-local install, symlink under `.opencode/plugins/` instead. On the next OpenCode start the pstack skills appear in the `skill` tool and the two agents are available as subagents. No files are copied anywhere.
 
 ## Accept the verification offers, or don't
 
