@@ -84,20 +84,21 @@ for (const name of wanted) {
   pass(`agent ${name} parses as ${agent.mode}`);
 }
 
-// CLI: boot the checkout through the real binary with the fork's supported
-// global install shape, a symlink under $XDG_CONFIG_HOME/opencode/plugins.
-// The private config root also keeps the user's global plugin out of the
+// CLI: boot the checkout through the real binary in a sandbox project, using
+// the project-local install shape: a symlink under .opencode/plugins. The
+// private XDG_CONFIG_HOME keeps the user's global config and plugins out of the
 // catalog, so both agent descriptions must equal the files in this checkout.
 const sandbox = mkdtempSync(join(tmpdir(), "pstack-verify-"));
 const configHome = join(sandbox, "xdg-config");
 try {
-  mkdirSync(join(configHome, "opencode", "plugins"), { recursive: true });
+  mkdirSync(join(sandbox, ".opencode", "plugins"), { recursive: true });
+  mkdirSync(join(configHome, "opencode"), { recursive: true });
   writeFileSync(join(sandbox, "opencode.json"), '{\n  "$schema": "https://opencode.ai/config.json"\n}\n');
   writeFileSync(
     join(configHome, "opencode", "opencode.json"),
     '{\n  "$schema": "https://opencode.ai/config.json"\n}\n',
   );
-  symlinkSync(packageRoot, join(configHome, "opencode", "plugins", "opencode-pstack"));
+  symlinkSync(packageRoot, join(sandbox, ".opencode", "plugins", "opencode-pstack"));
   try {
     execFileSync("git", ["init", "-q"], { cwd: sandbox, stdio: "ignore" });
   } catch {
