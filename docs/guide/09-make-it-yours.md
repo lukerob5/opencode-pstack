@@ -2,10 +2,10 @@
 
 poteto-mode is one person's style. The machinery underneath, playbooks, routing, and delegation, works just as well wearing yours. This page covers generating a personal mode, capturing lessons from a session, fixing the repo so agents stop repeating mistakes, pruning agent-facing prose, authoring a focused skill, and testing a skill change before you trust it.
 
-## Generate your own mode with `/automate-me`
+## Generate your own mode with `@automate-me`
 
 ```text
-/automate-me
+@automate-me
 ```
 
 You don't describe your style, because the automate-me skill reads it out of your history. It mines your recent session history in the active workspace for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. It drafts `.opencode/skills/<your-name>-mode/SKILL.md` with the writing-great-skills and writing-for-agents skills, runs the draft through the unslop skill, and opens a PR from a worktree so you review it like any other change.
@@ -13,12 +13,12 @@ You don't describe your style, because the automate-me skill reads it out of you
 Run it again whenever your habits drift:
 
 ```text
-/automate-me update my mode skill with everything since its last edit
+@automate-me update my mode skill with everything since its last edit
 ```
 
 Update mode mines only the history since the skill last changed. It keeps rules you haven't contradicted, revises the ones with new evidence, and adds sections only for new patterns.
 
-## Fix the environment with `/correct`
+## Fix the environment with `@correct`
 
 When you correct agents for the same mistake again and again, the fix belongs in the repo, not in your next prompt. Rank the options by how well they hold:
 
@@ -27,64 +27,64 @@ When you correct agents for the same mistake again and again, the fix belongs in
 3. Catch it with a test.
 4. Write it down as a doc or agent rule. Nothing fails when an agent skips a rule, so this comes last.
 
-Human review isn't on the list. A reviewer who must catch the same mistake on every PR is the problem this fixes. [`/correct`](../../skills/correct/SKILL.md) does the work:
+Human review isn't on the list. A reviewer who must catch the same mistake on every PR is the problem this fixes. [`@correct`](../../skills/correct/SKILL.md) does the work:
 
 ```text
-/correct agents keep calling the database client directly instead of going through the repository layer
+@correct agents keep calling the database client directly instead of going through the repository layer
 ```
 
 It reads recent commits, reverts, review comments, and comments that explain workarounds, then groups the mistakes into classes. A class counts once it has happened twice. It fixes the most frequent classes one commit each, at the highest level that works, and proves each new check fails on a real past mistake. It also keeps a table in the agent instruction file that pairs each rule with what enforces it, so a rule that nothing enforces shows up as a repeat. The reply lists each class with its evidence, the level chosen, and why a higher level didn't work.
 
-Run it with no argument and it finds the classes from history on its own. `/reflect` and `/correct` split the work. `/reflect` improves skills from one session. `/correct` changes the repo so a mistake class can't come back. Pair it with `/architect` when the fix is a new boundary.
+Run it with no argument and it finds the classes from history on its own. `@reflect` and `@correct` split the work. `@reflect` improves skills from one session. `@correct` changes the repo so a mistake class can't come back. Pair it with `@architect` when the fix is a new boundary.
 
-## Prune agent-facing prose with `/no-prose`
+## Prune agent-facing prose with `@no-prose`
 
 ```text
-/no-prose
+@no-prose
 ```
 
-[`/no-prose`](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.opencode/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
+[`@no-prose`](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.opencode/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
 
-`/correct` and `/no-prose` split the work. `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
+`@correct` and `@no-prose` split the work. `@correct` starts from recurring agent mistakes and encodes fixes. `@no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
-## Capture a session's lessons with `/reflect`
+## Capture a session's lessons with `@reflect`
 
 Right after a task that taught you something, run:
 
 ```text
-/reflect that took way too long. capture what we learned so the next run doesn't repeat it.
+@reflect that took way too long. capture what we learned so the next run doesn't repeat it.
 ```
 
-[`/reflect`](../../skills/reflect/SKILL.md) reads the transcript, keeps only lessons that would change a future agent's work, and sorts the proposals into `Accepted`, `Rejected`, and `Backlog`. It waits for your approval before any skill changes. Approve a proposal only if it would change a future decision. One weird session is an anecdote, not a rule.
+[`@reflect`](../../skills/reflect/SKILL.md) reads the transcript, keeps only lessons that would change a future agent's work, and sorts the proposals into `Accepted`, `Rejected`, and `Backlog`. It waits for your approval before any skill changes. Approve a proposal only if it would change a future decision. One weird session is an anecdote, not a rule.
 
 ## Author a focused skill
 
 When you already know the workflow you want to capture:
 
 ```text
-/poteto-mode write a skill for verifying database migrations in this repo
+@poteto-mode write a skill for verifying database migrations in this repo
 ```
 
 Writing a skill matches the [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md), which uses the writing-great-skills and writing-for-agents skills, validates the frontmatter and links, and ships the result through the Opening a PR playbook. Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
 
-Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) and [`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) and [`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
+Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`@create-verification-skill`](../../skills/create-verification-skill/SKILL.md) and [`@maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`@create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) and [`@maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
 
-## Write docs to a standard with `/technical-writing`
+## Write docs to a standard with `@technical-writing`
 
 Skills aren't the only prose you ship. For docs, RFCs, readmes, PR descriptions, and commit messages:
 
 ```text
-/technical-writing review the readme changes
+@technical-writing review the readme changes
 ```
 
-[`/technical-writing`](../../skills/technical-writing/SKILL.md) applies a layered standard. Its goal is prose that a tired engineer understands on the first read. It picks the document's mode first (tutorial, how-to, reference, or explanation), then works sentence by sentence: who does what, one thought per sentence, nothing readable two ways. Use it to review what you or an agent just wrote, or name it up front when you ask for a doc.
+[`@technical-writing`](../../skills/technical-writing/SKILL.md) applies a layered standard. Its goal is prose that a tired engineer understands on the first read. It picks the document's mode first (tutorial, how-to, reference, or explanation), then works sentence by sentence: who does what, one thought per sentence, nothing readable two ways. Use it to review what you or an agent just wrote, or name it up front when you ask for a doc.
 
 ## Test a skill change blind
 
 A skill edit affects every future session, so test it like the experiment it is:
 
 ```text
-/poteto-mode run the eval playbook on this skill change. same task for both variants, candidates stay blind.
+@poteto-mode run the eval playbook on this skill change. same task for both variants, candidates stay blind.
 ```
 
 The [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) is built around one failure mode, the observer effect. An agent that knows it's being evaluated behaves differently. So candidate agents get an organic-looking task in sanitized directories, never the words "eval" or "candidate", and never each other's existence. One judge scores all outputs under neutral labels, and chain-following gets graded from which files each candidate actually read, not from what it claims.

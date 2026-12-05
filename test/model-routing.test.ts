@@ -104,7 +104,7 @@ test("the guide explains the project and global rule paths", () => {
   const guide = readFileSync(join(root, "docs/guide/01-setup.md"), "utf8");
   assert.match(guide, /\.opencode\/pstack-models\.md/);
   assert.match(guide, /~\/\.config\/opencode\/pstack-models\.md/);
-  assert.match(guide, /\/setup-pstack/);
+  assert.match(guide, /@setup-pstack/);
 });
 
 

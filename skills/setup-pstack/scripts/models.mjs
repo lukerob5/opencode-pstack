@@ -177,7 +177,7 @@ export function validateRule(rule, models) {
   if (rule.budget && !BUDGETS[rule.budget]) errors.push(`unknown budget: ${rule.budget}`);
   if (!rule.budget) warnings.push("no # budget line");
   if (rule.defaults == null) warnings.push("no # defaults line");
-  else if (rule.defaults < 3) warnings.push(`# defaults: ${rule.defaults} is older than 3; rerun /setup-pstack`);
+  else if (rule.defaults < 3) warnings.push(`# defaults: ${rule.defaults} is older than 3; rerun @setup-pstack`);
   for (const [role, entries] of rule.roles) {
     if (!ROLE_ORDER.includes(role)) {
       errors.push(`unknown role: ${role}`);

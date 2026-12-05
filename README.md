@@ -68,25 +68,27 @@ copied anywhere.
 
 ## Get started
 
-Run `poteto-mode` for full instructions or `poteto-mode-compact` for the compact
-instruction set at the start of a task:
+Mention the router skill at the start of a task, then describe the work:
 
 ```
-/poteto-mode this pr has a subtle bug where the scroll drifts every 750ms. repro first, then fix and verify.
+@poteto-mode this pr has a subtle bug where the scroll drifts every 750ms. repro first, then fix and verify.
 ```
 
-Use `/poteto-mode-compact` when you want the same playbook routing with the
-compact skill.
+OpenCode has no `/skill` command. Type `@` and pick a skill from the menu, or
+write `@skill-id` in the prompt, and OpenCode attaches that skill to the turn.
+The `/skill-name` examples in upstream pstack docs are Cursor syntax; here they
+map to `@skill-name`. You can also just describe the task and let the agent load
+the matching skill.
 
 `poteto-mode` reads your request, picks from a set of playbooks, and routes to
 the other skills as needed. OpenCode accepts a `model` on each `subagent` call,
 so pstack routes code, judgment, verification, and panel roles through the model
-rule written by [`/setup-pstack`](skills/setup-pstack/SKILL.md). Without a rule,
+rule written by [`@setup-pstack`](skills/setup-pstack/SKILL.md). Without a rule,
 every subagent inherits the parent chat model.
 
 ## Models
 
-`/setup-pstack` writes `.opencode/pstack-models.md` in the project or
+`@setup-pstack` writes `.opencode/pstack-models.md` in the project or
 `~/.config/opencode/pstack-models.md` globally; the project file wins. The rule
 maps each pstack role to a model and an optional `#variant`:
 

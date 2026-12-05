@@ -1,6 +1,6 @@
 ---
 name: poteto-mode
-description: poteto's playbook router for rigorous, verified agent work. Invoke whenever the chat contains `poteto`, the user types `/poteto-mode`, or asks to work in poteto's style. Match the task to one playbook, invoke the principles it triggers, write the reply unslopped.
+description: poteto's playbook router for rigorous, verified agent work. Invoke whenever the chat contains `poteto`, the user types `@poteto-mode`, or asks to work in poteto's style. Match the task to one playbook, invoke the principles it triggers, write the reply unslopped.
 ---
 
 # Poteto mode
@@ -101,7 +101,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Kickoff.** The first line of every subagent kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal, the task, and this file's absolute path for a `poteto-agent`.
 
-**Model routing for every `subagent` call.** Read the pstack model rule at `.opencode/pstack-models.md` in the project, or `~/.config/opencode/pstack-models.md` if the project file is absent. Pass the rule line's `model` on the call. A missing line, `auto`, or `inherit-parent` means omit `model`; the subagent inherits the parent model. Code playbooks read their own line: `feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`. Prose and judgment read `judgment and prose`. Verification reads `swarm workers`. The routed skills read their own lines: `arena` and `architect` use `arena runners` and `arena cross-judge pool`, `swarm` uses `swarm workers`, and `interrogate` uses `interrogate reviewers`. A panel line is a list. `arena runners` and `interrogate reviewers` run one subagent per entry; `arena cross-judge pool` picks one judge. If `subagent` rejects a model, never pass it again; fall back to the role's line, then omit `model`, and say so. `/setup-pstack` writes the rule.
+**Model routing for every `subagent` call.** Read the pstack model rule at `.opencode/pstack-models.md` in the project, or `~/.config/opencode/pstack-models.md` if the project file is absent. Pass the rule line's `model` on the call. A missing line, `auto`, or `inherit-parent` means omit `model`; the subagent inherits the parent model. Code playbooks read their own line: `feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`. Prose and judgment read `judgment and prose`. Verification reads `swarm workers`. The routed skills read their own lines: `arena` and `architect` use `arena runners` and `arena cross-judge pool`, `swarm` uses `swarm workers`, and `interrogate` uses `interrogate reviewers`. A panel line is a list. `arena runners` and `interrogate reviewers` run one subagent per entry; `arena cross-judge pool` picks one judge. If `subagent` rejects a model, never pass it again; fall back to the role's line, then omit `model`, and say so. `@setup-pstack` writes the rule.
 
 **Defaults for every `subagent` call.** Run subagents in parallel by emitting multiple calls in one message, and pass file pointers, not inlined context. Tier the work by scope and prompt.
 
