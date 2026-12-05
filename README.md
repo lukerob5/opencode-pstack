@@ -139,8 +139,8 @@ verify-pstack skill, which needs model auth that CI smoke deliberately avoids.
 
 For a quick validity check without a model call, run `pnpm verify` after
 `pnpm build`. It reads every skill through the built catalog, checks that each
-frontmatter name equals its directory, then boots the checkout in a sandbox
-project through `opencode --standalone debug agents` with a private
+frontmatter name equals its directory, then boots the checkout through
+`opencode --standalone debug agents` as a global plugin symlink under a private
 `XDG_CONFIG_HOME`. The private config keeps a globally installed pstack out of
 the catalog, so both registered agent descriptions must match this checkout.
 It also calls `opencode api skill.list` to prove the server answers. The script
