@@ -29,6 +29,25 @@ for exactly this case: v2 discovery resolves a package directory to its root
 index file and ignores `package.json` `exports`. Published npm installs are
 unaffected (resolvers prefer `exports`).
 
+### Install this fork globally
+
+Clone the fork, build it once, and symlink it into the global plugin directory:
+
+```bash
+git clone git@github.com:lukerob5/opencode-pstack.git ~/src/opencode-pstack
+cd ~/src/opencode-pstack
+pnpm install
+pnpm build
+mkdir -p ~/.config/opencode/plugins
+ln -s ~/src/opencode-pstack ~/.config/opencode/plugins/opencode-pstack
+```
+
+This fork's tests run against OpenCode 2.4.4. `opencode plugin add github:`
+currently fails on that version for any git package with a `scripts` block,
+because the internal npm preparation step is broken. The symlink above is the
+supported install path. Rebuild after pulling changes; the plugin loads
+`dist/`, not the TypeScript sources.
+
 On the next OpenCode start, the plugin registers its skills, its two
 subagents, and its `poteto_*` tools into each session. Skills appear in the
 native `skill` tool. No files are copied anywhere.
@@ -109,15 +128,23 @@ and the verify-pstack live drive. It has no tool home.
   This port therefore omits `Task.model` everywhere and runs every subagent on
   the parent chat model. The skills retain parallelism and independent review,
   but cannot provide Cursor's model diversity.
-- Three skills are opencode-native additions with no Cursor counterpart in pstack:
-  `deslop` (diff cleanup before commit), `control-ui`, and `control-cli`
-  (drive the real UI or CLI and capture evidence).
+- Six skills are opencode-native additions with no Cursor counterpart in pstack:
+  `deslop` (diff cleanup before commit), `control-ui` and `control-cli` (drive
+  the real UI or CLI and capture evidence), `text-tree-diagrams` (draw code flow
+  as a tree), and `writing-for-agents` and `writing-great-skills` (author
+  agent-facing prose and skills).
+- `setup-pstack` is not ported because it writes a Cursor model rule.
+  `make-bot-ui` depends on Cursor webhook routines. `poteto-help` links into the
+  Cursor plugin layout. The guide covers the same setup material for this fork.
 - Stacking uses plain `git` branches plus `gh` (`gh pr create`, `gh pr edit
   --base`, bottom-up `gh` merges). There is no `gt` CLI and no Graphite UI,
   merge-when-ready, or `graphite-base` refs. Loops use background Tasks with
   poll instead of a built-in loop command, and goals live in a goal file the
   run re-reads. Session history comes from the opencode session API, not
   `~/.cursor/projects` transcript paths.
+- The content is synced to Cursor pstack `0.15.51` at
+  `a19705b938adff9da71d626b13e8c7901370f8ef`. See [UPSTREAM.md](UPSTREAM.md) for
+  the merge base, the skip list, and the update procedure.
 
 ## Development
 
