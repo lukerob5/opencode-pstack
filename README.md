@@ -137,6 +137,15 @@ smoke test. Skill content is proved by `test/plugin-setup.test.ts`, and
 end-to-end skill proof (a live session loading `poteto-mode`) lives in the
 verify-pstack skill, which needs model auth that CI smoke deliberately avoids.
 
+For a quick validity check without a model call, run `pnpm verify` after
+`pnpm build`. It reads every skill through the built catalog, checks that each
+frontmatter name equals its directory, then boots the checkout in a sandbox
+project through `opencode --standalone debug agents` with a private
+`XDG_CONFIG_HOME`. The private config keeps a globally installed pstack out of
+the catalog, so both registered agent descriptions must match this checkout.
+It also calls `opencode api skill.list` to prove the server answers. The script
+exits non-zero on the first failed assertion and prints one line per check.
+
 ## Release
 
 Update `package.json` to the release version, then push a matching version tag:
